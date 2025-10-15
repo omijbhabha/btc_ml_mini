@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitcoin Price Predictor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Orbitron', 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #2c5364 100%);
+            margin: 0;
+            min-height: 100vh;
+            animation: bgmove 10s linear infinite alternate;
+            transition: background 0.5s;
+        }
+
+        @keyframes bgmove {
+            0% {
+                background-position: 0 0;
+            }
+
+            100% {
+                background-position: 100vw 100vh;
+            }
+        }
+
+        .container {
+            max-width: 540px;
+            margin: 60px auto 30px auto;
+            padding: 32px 28px 24px 28px;
+            background: rgba(255, 255, 255, 0.10);
+            border-radius: 24px;
+            box-shadow: 0 8px 40px 0 rgba(0, 0, 0, 0.25), 0 1.5px 8px 0 #00ffe7;
+            backdrop-filter: blur(8px);
+            border: 2px solid #00ffe7;
+            position: relative;
+        }
+
+        .dark-mode .container {
+            background: rgba(20, 20, 30, 0.95);
+            border: 2px solid #ff00c8;
+            box-shadow: 0 8px 40px 0 #ff00c8, 0 1.5px 8px 0 #00ffe7;
+        }
+
+        h2 {
+            text-align: center;
+            color: #00ffe7;
+            margin-bottom: 18px;
+            letter-spacing: 2px;
+            font-size: 2.1em;
+            text-shadow: 0 2px 8px #00ffe7, 0 1px 1px #fff;
+        }
+
+        .dark-mode h2 {
+            color: #ff00c8;
+            text-shadow: 0 2px 8px #ff00c8, 0 1px 1px #fff;
+        }
+
+        label {
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 1px 2px #00ffe7;
+        }
+
+        .dark-mode label {
+            color: #ff00c8;
+            text-shadow: 0 1px 2px #ff00c8;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 14px 16px;
+            margin: 10px 0 18px 0;
+            border: 2px solid #00ffe7;
+            border-radius: 10px;
+            font-size: 1.1em;
+            background: rgba(255, 255, 255, 0.2);
+            color: #222;
+            font-weight: 700;
+            box-shadow: 0 2px 8px #00ffe722;
+            transition: border 0.2s, background 0.3s, color 0.2s;
+        }
+
+        .dark-mode input[type="number"] {
+            border: 2px solid #ff00c8;
+            background: rgba(30, 30, 40, 0.8);
+            color: #fff;
+        }
+
+        input[type="number"]:focus {
+            border: 2.5px solid #ff00c8;
+            outline: none;
+            background: #fff;
+        }
+
+        .dark-mode input[type="number"]:focus {
+            border: 2.5px solid #00ffe7;
+            background: #222;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(90deg, #00ffe7 0%, #ff00c8 100%);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.25em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 16px #00ffe7, 0 1.5px 8px #ff00c8;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+            transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background: linear-gradient(90deg, #ff00c8 0%, #00ffe7 100%);
+            box-shadow: 0 8px 32px #ff00c8, 0 2px 12px #00ffe7;
+            transform: translateY(-2px) scale(1.03);
+        }
+
+        .toggle-dark {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            background: #222;
+            color: #00ffe7;
+            border: 2px solid #00ffe7;
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s, border 0.2s;
+            z-index: 2;
+        }
+
+        .dark-mode .toggle-dark {
+            background: #ff00c8;
+            color: #fff;
+            border: 2px solid #fff;
+        }
+
+        .result {
+            margin-top: 20px;
+            font-size: 1.35em;
+            color: #00ffe7;
+            text-align: center;
+            text-shadow: 0 2px 8px #00ffe7, 0 1px 1px #fff;
+            font-weight: 900;
+            letter-spacing: 1.2px;
+            border-radius: 8px;
+            background: rgba(0, 255, 231, 0.07);
+            padding: 12px 0 10px 0;
+            box-shadow: 0 2px 8px #00ffe722;
+        }
+
+        .dark-mode .result {
+            color: #ff00c8;
+            text-shadow: 0 2px 8px #ff00c8, 0 1px 1px #fff;
+            background: rgba(255, 0, 200, 0.07);
+        }
+
+        .chart-container {
+            margin-top: 36px;
+            background: rgba(0, 0, 0, 0.10);
+            border-radius: 20px;
+            padding: 22px 14px 16px 14px;
+            box-shadow: 0 4px 24px #00ffe733, 0 1.5px 8px #ff00c822;
+            border: 2px solid #00ffe7;
+        }
+
+        .dark-mode .chart-container {
+            background: rgba(30, 30, 40, 0.92);
+            box-shadow: 0 4px 24px #ff00c833, 0 1.5px 8px #00ffe722;
+            border: 2px solid #ff00c8;
+        }
+
+        .date-label {
+            font-size: 1.1em;
+            color: #00ffe7;
+            margin-bottom: 6px;
+            display: block;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-shadow: 0 1px 2px #00ffe7;
+        }
+
+        .dark-mode .date-label {
+            color: #ff00c8;
+            text-shadow: 0 1px 2px #ff00c8;
+        }
+
+        .date-input-wrapper {
+            position: relative;
+            width: 100%;
+            margin-bottom: 18px;
+        }
+
+        .date-input {
+            width: 100%;
+            padding: 14px 44px 14px 16px;
+            border: 2px solid #00ffe7;
+            border-radius: 10px;
+            font-size: 1.1em;
+            background: rgba(255, 255, 255, 0.25);
+            color: #1a237e;
+            font-weight: 700;
+            box-shadow: 0 2px 8px #00ffe722;
+            box-sizing: border-box;
+            transition: border 0.2s, background 0.3s, color 0.2s;
+        }
+
+        .date-input:focus {
+            border: 2.5px solid #ff00c8;
+            background: #fff;
+            outline: none;
+            color: #ff00c8;
+        }
+
+        .dark-mode .date-input {
+            border: 2px solid #ff00c8;
+            background: rgba(30, 30, 40, 0.8);
+            color: #fff;
+        }
+
+        .dark-mode .date-input:focus {
+            border: 2.5px solid #00ffe7;
+            background: #222;
+            color: #00ffe7;
+        }
+
+        .calendar-icon {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #00ffe7;
+            font-size: 1.3em;
+            pointer-events: none;
+            opacity: 0.85;
+        }
+
+        .dark-mode .calendar-icon {
+            color: #ff00c8;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <button class="toggle-dark" onclick="toggleDarkMode()" title="Toggle dark mode"><i
+                class="fa-solid fa-moon"></i></button>
+        <h2><i class="fa-brands fa-btc"></i> Bitcoin Price Predictor</h2>
+        <label for="date" class="date-label">Select a date (within 1 week):</label>
+        <div class="date-input-wrapper">
+            <input type="date" id="date" required pattern="\d{4}-\d{2}-\d{2}" placeholder="YYYY-MM-DD"
+                class="date-input">
+            <script>
+                // Set min/max for date input to today and 7 days from now
+                const dateInput = document.getElementById('date');
+                const today = new Date();
+                const yyyy = today.getFullYear();
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const dd = String(today.getDate()).padStart(2, '0');
+                const minDate = `${yyyy}-${mm}-${dd}`;
+                const maxDateObj = new Date(today);
+                maxDateObj.setDate(today.getDate() + 7);
+                const maxyyyy = maxDateObj.getFullYear();
+                const maxmm = String(maxDateObj.getMonth() + 1).padStart(2, '0');
+                const maxdd = String(maxDateObj.getDate()).padStart(2, '0');
+                const maxDate = `${maxyyyy}-${maxmm}-${maxdd}`;
+                dateInput.min = minDate;
+                dateInput.max = maxDate;
+            </script>
+            <i class="fa-solid fa-calendar-days calendar-icon"></i>
+        </div>
+        <button onclick="predictForDate(); drawChart();">Predict Price</button>
+        <div class="result" id="result">Select a date to see prediction.</div>
+        <div class="chart-container">
+            <canvas id="forecastChart" width="420" height="220"></canvas>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Dark mode toggle
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+        }
+
+        let forecastChart;
+
+        async function predictForDate() {
+            const dateInput = document.getElementById('date');
+            const resultDiv = document.getElementById('result');
+            let date = dateInput.value;
+            if (!date) {
+                resultDiv.textContent = 'Please select a date.';
+                return;
+            }
+            // Validate format YYYY-MM-DD
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+                resultDiv.textContent = 'Date must be in YYYY-MM-DD format.';
+                return;
+            }
+            resultDiv.textContent = 'Predicting...';
+            try {
+                const response = await fetch('http://localhost:5000/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ date })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    resultDiv.textContent = `Predicted Price for ${date}: $${data.predicted_price.toFixed(2)}`;
+                } else {
+                    resultDiv.textContent = data.error || 'Prediction failed.';
+                }
+            } catch (err) {
+                resultDiv.textContent = 'Error connecting to backend.';
+            }
+        }
+
+        // Show a graph of predicted prices from today up to the selected date
+        async function drawChart() {
+            const dateInput = document.getElementById('date');
+            let endDate = dateInput.value;
+            if (!endDate) {
+                // If no date selected, show nothing
+                if (forecastChart) forecastChart.destroy();
+                return;
+            }
+            const today = new Date();
+            const end = new Date(endDate);
+            const dates = [];
+            const prices = [];
+            for (let d = new Date(today); d <= end; d.setDate(d.getDate() + 1)) {
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                const dateStr = `${yyyy}-${mm}-${dd}`;
+                dates.push(dateStr);
+                try {
+                    const response = await fetch('http://localhost:5000/predict', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ date: dateStr })
+                    });
+                    const data = await response.json();
+                    prices.push(response.ok ? data.predicted_price : null);
+                } catch {
+                    prices.push(null);
+                }
+            }
+            const ctx = document.getElementById('forecastChart').getContext('2d');
+            if (forecastChart) forecastChart.destroy();
+            forecastChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [{
+                        label: 'Predicted Price',
+                        data: prices,
+                        borderColor: '#00ffe7',
+                        backgroundColor: 'rgba(0,255,231,0.12)',
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: 3,
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: false,
+                    plugins: {
+                        legend: { display: true, position: 'top', labels: { color: '#00ffe7', font: { weight: 'bold' } } },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return ` $${context.parsed.y?.toFixed(2)}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { title: { display: true, text: 'Date', color: '#00ffe7' }, ticks: { color: '#00ffe7', maxRotation: 90, minRotation: 45 } },
+                        y: { title: { display: true, text: 'Price (USD)', color: '#00ffe7' }, ticks: { color: '#00ffe7' } }
+                    }
+                }
+            });
+        }
+        window.onload = drawChart;
+    </script>
+</body>
+
+</html>
